@@ -1,0 +1,28 @@
+# nix-packages
+
+Personal Nix packages built with the caller's Nixpkgs.
+
+Add this input to your flake.
+
+```nix
+inputs.nix-packages = {
+  url = "github:bingo084/nix-packages";
+  flake = false;
+};
+```
+
+With `inputs` in scope, add the overlay to a NixOS module.
+
+```nix
+nixpkgs.overlays = [
+  (final: _: import inputs.nix-packages { pkgs = final; })
+];
+```
+
+Use `pkgs.qml-niri` in your configuration. Your flake lock pins the package definitions.
+
+Run `nix-build -A qml-niri` locally with `<nixpkgs>` on the Nix search path.
+
+[Update packages](https://github.com/bingo084/nix-packages/actions/workflows/update.yml)
+checks upstream releases daily or on manual dispatch and builds changed packages
+with nixos-unstable before committing and pushing the updates.

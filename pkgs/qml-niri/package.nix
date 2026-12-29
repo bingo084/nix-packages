@@ -18,13 +18,5 @@ stdenv.mkDerivation (finalAttrs: {
   nativeBuildInputs = [ cmake ];
   buildInputs = [ qt6.qtbase qt6.qtdeclarative ];
   dontWrapQtApps = true;
-  cmakeFlags = [ "-DCMAKE_BUILD_RPATH_USE_ORIGIN=ON" ];
-
-  # 上游没有 install 目标，插件需要在同目录找到 libNiri.so。
-  installPhase = ''
-    runHook preInstall
-    dest=$out/${qt6.qtbase.qtQmlPrefix}/Niri
-    install -Dm644 Niri/{qmldir,Niri.qmltypes,*.so} -t "$dest"
-    runHook postInstall
-  '';
+  cmakeFlags = [ "-DQML_INSTALL_DIR=${placeholder "out"}/${qt6.qtbase.qtQmlPrefix}" ];
 })
