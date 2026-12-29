@@ -3,10 +3,10 @@
   fetchurl,
 }: let
   pname = "mark-shot";
-  version = "0.2.9";
+  version = "0.2.11";
   src = fetchurl {
     url = "https://github.com/jswysnemc/mark-shot/releases/download/v${version}/mark-shot-native-${version}-linux-x86_64.AppImage";
-    hash = "sha256-wwM7IsXox53jYjawqKIQd4ZldscPuoLtXHeFbpdpj80=";
+    hash = "sha256-RD2maTscl3mUymW9FtCQf/5zmXYcdB9tI1pTp4DLq+k=";
   };
   contents = appimageTools.extract { inherit pname version src; };
 in
