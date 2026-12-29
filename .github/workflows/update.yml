@@ -20,6 +20,8 @@ jobs:
           nix_path: nixpkgs=channel:nixos-unstable
       - name: Update and build packages
         id: update
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           git config user.name 'github-actions[bot]'
