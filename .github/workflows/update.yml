@@ -20,24 +20,25 @@ jobs:
           nix_path: nixpkgs=channel:nixos-unstable
       - name: Update and build packages
         id: update
+        shell: bash
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          nix eval --impure --json --expr 'builtins.attrNames (import ./. {})' |
+            jq -er '.[]' > "$RUNNER_TEMP/packages"
           nix-shell -p nix-update --run '
             status=0
-            update_package() {
-              local pkg="$1"
-              shift
-              if ! nix-update "$pkg" "$@" --use-github-releases --build --commit; then
+            while IFS= read -r pkg; do
+              args=()
+              # Upstream withdrew v0.4.0 but still lists it as a release.
+              if [[ "$pkg" == cheese-tiger ]]; then
+                args=(--version-regex "^(?!v?0[.]4[.]0$)v?(.+)$")
+              fi
+              if ! nix-update "$pkg" "${args[@]}" --use-github-releases --build --commit; then
                 echo "::error title=$pkg::Package update or build failed for $pkg"
                 status=1
               fi
-            }
-            # Upstream withdrew v0.4.0 but still lists it as a release.
-            update_package cheese-tiger --version-regex "^(?!v?0[.]4[.]0$)v?(.+)$"
-            update_package mactahoe-icon-theme
-            update_package mark-shot
-            update_package qml-niri
+            done < "$RUNNER_TEMP/packages"
             exit "$status"
           '
       - name: Push successful updates
