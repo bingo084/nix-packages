@@ -4,10 +4,10 @@
   runCommand,
   unzip,
 }: let
-  version = "0.3.29";
+  version = "0.3.32";
   src = fetchurl {
     url = "https://github.com/viui798/viui-tiger-sentense/releases/download/v${version}/cheese-tiger-v${version}.zip";
-    hash = "sha256-+KjFrq6uDyGvpSmKNjQKCkYztaOojuJkdIx1nWdIop4=";
+    hash = "sha256-67g+zmaiYluitEoGg4ibt2N2j+RbpOrVJB9d4PAlxbY=";
   };
 in
   runCommand "cheese-tiger-${version}" {
