@@ -25,12 +25,19 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           nix-shell -p nix-update --run '
             status=0
-            for pkg in mactahoe-icon-theme mark-shot qml-niri; do
-              if ! nix-update "$pkg" --use-github-releases --build --commit; then
+            update_package() {
+              local pkg="$1"
+              shift
+              if ! nix-update "$pkg" "$@" --use-github-releases --build --commit; then
                 echo "::error title=$pkg::Package update or build failed for $pkg"
                 status=1
               fi
-            done
+            }
+            # Upstream withdrew v0.4.0 but still lists it as a release.
+            update_package cheese-tiger --version-regex "^(?!v?0[.]4[.]0$)v?(.+)$"
+            update_package mactahoe-icon-theme
+            update_package mark-shot
+            update_package qml-niri
             exit "$status"
           '
       - name: Push successful updates

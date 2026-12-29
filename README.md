@@ -20,6 +20,7 @@ nixpkgs.overlays = [
 ```
 
 Use `pkgs.mactahoe-icon-theme`, `pkgs.mark-shot` (x86_64 Linux AppImage) or `pkgs.qml-niri` in your configuration. Your flake lock pins the package definitions.
+`pkgs.cheese-tiger` provides patched Rime data with the sentence model. It can be used as the source of a recursive Home Manager data file.
 
 Run `nix-build -A qml-niri` locally with `<nixpkgs>` on the Nix search path.
 
