@@ -25,8 +25,11 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           nix-shell -p nix-update --run '
             status=0
-            for pkg in mark-shot qml-niri; do
-              nix-update "$pkg" --use-github-releases --build --commit || status=1
+            for pkg in mactahoe-icon-theme mark-shot qml-niri; do
+              if ! nix-update "$pkg" --use-github-releases --build --commit; then
+                echo "::error title=$pkg::Package update or build failed for $pkg"
+                status=1
+              fi
             done
             exit "$status"
           '
