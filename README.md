@@ -27,3 +27,6 @@ Run `nix-build -A qml-niri` locally with `<nixpkgs>` on the Nix search path.
 [Update packages](https://github.com/bingo084/nix-packages/actions/workflows/update.yml)
 checks upstream releases daily or on manual dispatch and builds changed packages
 with nixos-unstable before committing and pushing the updates.
+After each push, the bot mentions the repository owner in one public comment
+on the last commit, listing the updates and linking to the workflow run.
+Partial failures are flagged in the comment. No new commits means no comment.

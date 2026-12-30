@@ -43,6 +43,22 @@ jobs:
             done < "$RUNNER_TEMP/packages"
             exit "$status"
           '
-      - name: Push successful updates
+      - name: Push successful updates and notify owner
         if: ${{ !cancelled() && steps.update.outcome != 'skipped' }}
-        run: git push
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPDATE_OUTCOME: ${{ steps.update.outcome }}
+        run: |
+          head=$(git rev-parse HEAD)
+          [[ "$head" != "$GITHUB_SHA" ]] || exit 0
+          git push
+
+          title="📦 $GITHUB_REPOSITORY 更新成功"
+          if [[ "$UPDATE_OUTCOME" != success ]]; then
+            title="📦 $GITHUB_REPOSITORY 部分更新成功，请查看失败日志"
+          fi
+          updates=$(git log --reverse --format='- `%s`' "$GITHUB_SHA..$head")
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          body=$(printf '@%s %s\n\n%s\n\n[查看运行日志](%s)' \
+            "$GITHUB_REPOSITORY_OWNER" "$title" "$updates" "$run_url")
+          gh api "repos/$GITHUB_REPOSITORY/commits/$head/comments" -f body="$body" --silent
